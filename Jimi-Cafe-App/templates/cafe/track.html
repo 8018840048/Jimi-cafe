@@ -1,0 +1,15 @@
+{% extends "cafe/base.html" %}
+{% block content %}
+<section class="checkout-card narrow">
+<h1>Track your order 📦</h1>
+<p class="muted">Enter the order number shown after checkout.</p>
+<form method="post">{% csrf_token %}
+<input name="order_no" placeholder="Example: JIMI0826235959" required>
+<button class="primary" type="submit">Check Status</button>
+</form>
+{% if order %}
+<hr><h2>{{ order.order_no }}</h2><div class="big-status">{{ order.get_status_display }}</div>
+<p>{{ order.customer_name }} • ₹{{ order.total }}</p>
+{% endif %}
+</section>
+{% endblock %}

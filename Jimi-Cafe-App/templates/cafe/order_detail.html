@@ -1,0 +1,22 @@
+{% extends "cafe/base.html" %}
+{% block content %}
+<section class="success">
+<div class="success-icon">✓</div>
+<h1>Order received!</h1>
+<p>Your order number is</p>
+<div class="order-no">{{ order.order_no }}</div>
+<p>Keep this number to track your order.</p>
+</section>
+<section class="checkout-card">
+<h2>Status: {{ order.get_status_display }}</h2>
+<div class="status-line"><span class="active">1. Pending</span><span>2. Confirmed</span><span>3. Preparing</span><span>4. Delivered</span></div>
+{% for item in order.items.all %}<div class="row"><span>{{ item.menu_item.name }} × {{ item.quantity }}</span><b>₹{{ item.line_total }}</b></div>{% endfor %}
+<hr>
+<div class="row"><span>Subtotal</span><b>₹{{ order.subtotal }}</b></div>
+<div class="row"><span>Delivery</span><b>₹{{ order.delivery_charge }}</b></div>
+<div class="row total"><span>Total</span><b>₹{{ order.total }}</b></div>
+<p><b>Payment:</b> {{ order.get_payment_method_display }}</p>
+<a class="primary button" href="{% url 'track' %}">Track another order</a>
+<a class="secondary button" href="{% url 'home' %}">Order more</a>
+</section>
+{% endblock %}

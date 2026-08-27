@@ -1,0 +1,86 @@
+{% extends "cafe/base.html" %}
+{% block title %}Jimi Cafe — Order Online{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="pill">WELCOME TO JIMI CAFE</span>
+    <h1>Hot, fresh &amp; made with love ❤️</h1>
+    <p>Order your favourite breakfast, tea-time snacks and evening chicken specials.</p>
+  </div>
+  <div class="hero-art">🍗<br>☕</div>
+</section>
+
+<form method="post" action="{% url 'order' %}" id="orderForm">
+{% csrf_token %}
+<div class="section-head"><h2>Today's Menu</h2><span id="cartCount">0 items</span></div>
+
+<div class="menu-grid">
+{% for item in items %}
+<article class="card">
+  {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% else %}<div class="food-placeholder">🍽️</div>{% endif %}
+  <div class="card-body">
+    <div class="tag">{{ item.get_category_display }}</div>
+    <h3>{{ item.name }}</h3>
+    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+    <strong>₹{{ item.price }}</strong>
+    <div class="qty"><button type="button" onclick="changeQty({{ item.id }},-1)">−</button>
+      <input id="qty-{{ item.id }}" name="qty" value="0" min="0" type="number" readonly>
+      <button type="button" onclick="changeQty({{ item.id }},1)">+</button>
+    </div>
+    <input type="hidden" name="item_id" value="{{ item.id }}">
+  </div>
+</article>
+{% empty %}
+<p>No menu items added yet. Add them from <a href="/admin/">Admin</a>.</p>
+{% endfor %}
+</div>
+
+<section class="info-grid">
+<div class="info"><b>🌅 Morning</b><span>Idli &amp; Vada</span></div>
+<div class="info"><b>☕ 10–11 AM</b><span>Samosa, Vada &amp; Jalebi</span></div>
+<div class="info"><b>🌙 Evening</b><span>Chicken Roast, Kaleji Pota, Kadhai Chicken, Chicken 65</span></div>
+<div class="info special"><b>⭐ Sunday Special</b><span>Chicken Biryani</span></div>
+</section>
+
+<section class="checkout-card">
+<h2>Place Order</h2>
+<p class="muted">Select quantities above, then enter delivery details.</p>
+<div class="two">
+<input name="customer_name" placeholder="Your name" required>
+<input name="phone" placeholder="Mobile number" required>
+</div>
+<textarea name="address" placeholder="Delivery address" required></textarea>
+<div class="two">
+<select name="payment_method">
+<option value="cod">Cash on delivery</option>
+<option value="phonepe">PhonePe</option>
+<option value="googlepay">Google Pay</option>
+<option value="qr">Scan QR</option>
+</select>
+<input name="payment_reference" placeholder="Payment UTR / reference (optional)">
+</div>
+<textarea name="notes" placeholder="Special instructions (optional)"></textarea>
+<button class="primary" type="submit">Place Order 🛵</button>
+</section>
+</form>
+
+<section class="pay-box">
+<h3>Digital Payment</h3>
+<p>PhonePe: <b>{{ pay.phonepe_number|default:"Add number in Admin" }}</b></p>
+<p>Google Pay: <b>{{ pay.googlepay_number|default:"Add number in Admin" }}</b></p>
+{% if pay.qr_code %}<img class="qr" src="{{ pay.qr_code.url }}" alt="Jimi Cafe payment QR">{% else %}<p class="muted">Upload your payment QR in Admin → Payment settings.</p>{% endif %}
+</section>
+
+<script>
+function changeQty(id, delta){
+ const el=document.getElementById('qty-'+id);
+ el.value=Math.max(0, Number(el.value)+delta);
+ updateCount();
+}
+function updateCount(){
+ let total=0;
+ document.querySelectorAll('input[id^="qty-"]').forEach(x=>total+=Number(x.value)||0);
+ document.getElementById('cartCount').textContent=total+' item'+(total===1?'':'s');
+}
+</script>
+{% endblock %}
